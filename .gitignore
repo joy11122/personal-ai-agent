@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.turbo/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.*.example
+apps/mobile/android/
+apps/mobile/ios/
+*.keystore
+*.jks

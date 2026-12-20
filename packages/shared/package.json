@@ -1,0 +1,6 @@
+{
+  "name": "@paa/shared", "version": "0.1.0", "private": true, "type": "module",
+  "exports": { ".": "./src/index.ts", "./task": "./src/task.ts" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": { "zod": "^4.1.12" }
+}
