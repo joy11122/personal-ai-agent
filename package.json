@@ -1,0 +1,27 @@
+{
+  "name": "personal-ai-agent",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/mobile", "apps/api", "packages/shared"],
+  "scripts": {
+    "dev:mobile": "npm run dev --workspace @paa/mobile",
+    "dev:api": "npm run dev --workspace @paa/api",
+    "build:mobile": "npm run build --workspace @paa/mobile",
+    "build:api": "npm run build --workspace @paa/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint apps packages",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build:mobile && npm run build:api"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
