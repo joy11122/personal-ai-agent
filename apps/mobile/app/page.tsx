@@ -10,16 +10,16 @@ export default function HomePage() {
             <div className="grid size-10 place-items-center rounded-2xl border border-white/10 bg-white/5 text-lg">✦</div>
             <div><p className="text-sm font-semibold tracking-wide text-white">PERSONAL AI</p><p className="text-xs text-slate-400">Your assistant, under your control</p></div>
           </div>
-          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Phase 3 · AI planner</span>
+          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Phase 4 · Safe execution</span>
         </header>
         <section className="flex flex-1 flex-col justify-center py-10">
           <p className="mb-3 text-sm font-medium text-indigo-300">PRIVATE · PERMISSION-BASED · PERSONAL</p>
           <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">A capable assistant. <span className="text-slate-400">You stay in control.</span></h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">Give an instruction by text or voice. Review the AI-generated plan, then approve or cancel it. Approval does not execute device actions in this phase.</p>
+          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">Give an instruction by text or voice. Review the AI-generated plan, approve it, then confirm each supported step separately. Native Android actions remain disabled until their secure integration is ready.</p>
           <div className="mt-8"><AccountPanel /></div>
           <TaskWorkspace />
         </section>
-        <footer className="border-t border-white/10 pt-5 text-xs text-slate-500">Phase 3 · AI planning and explicit approval records. Device execution is not enabled.</footer>
+        <footer className="border-t border-white/10 pt-5 text-xs text-slate-500">Phase 4 · Per-step confirmation, private notes and safe web-search links. Native Android actions are not enabled yet.</footer>
       </div>
     </main>
   );
