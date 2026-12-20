@@ -12,6 +12,8 @@ interface TaskPlanRecord {
   planHash: string;
   expiresAt: Date;
   decidedAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 const stepSchema = new Schema({ title: { type: String, required: true }, description: { type: String, required: true }, action: { type: String, required: true, enum: ['open_app', 'send_message', 'set_alarm', 'search_web', 'create_note', 'ask_user'] }, target: { type: String, maxlength: 200 }, requiresConfirmation: { type: Boolean, required: true } }, { _id: false });
 const schema = new Schema<TaskPlanRecord>({
