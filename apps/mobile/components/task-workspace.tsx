@@ -27,6 +27,7 @@ export function TaskWorkspace() {
   const [message, setMessage] = useState('');
   const [inputMode, setInputMode] = useState<'text' | 'voice'>('text');
   const [listening, setListening] = useState(false);
+  const [voiceLanguage, setVoiceLanguage] = useState<'bn-BD' | 'en-US'>('bn-BD');
   const refresh = useCallback(async () => { const result = await api('/api/tasks'); setTasks(result.tasks ?? []); }, []);
   const refreshNotes = useCallback(async () => { const result = await api('/api/notes'); setNotes(result.notes ?? []); }, []);
   useEffect(() => {
@@ -66,7 +67,7 @@ export function TaskWorkspace() {
   function startVoice() {
     const Speech = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
     if (!Speech) { setMessage('Voice input is not supported in this browser. You can type your instruction instead.'); return; }
-    const recognition = new Speech(); recognition.lang = 'en-US'; recognition.interimResults = false;
+    const recognition = new Speech(); recognition.lang = voiceLanguage; recognition.interimResults = false;
     recognition.onresult = event => { const transcript = Array.from(event.results).map(result => result[0]?.transcript ?? '').join(' ').trim(); if (transcript) { setInstruction(current => current ? current + ' ' + transcript : transcript); setInputMode('voice'); } };
     recognition.onerror = () => { setMessage('Could not capture voice. Check microphone permission and try again.'); setListening(false); };
     recognition.onend = () => setListening(false);
@@ -78,7 +79,7 @@ export function TaskWorkspace() {
     <form onSubmit={event => void createPlan(event)} className="rounded-3xl border border-white/10 bg-slate-900/80 p-4 sm:p-5">
       <label htmlFor="task-instruction" className="text-sm font-medium text-slate-200">Your instruction</label>
       <textarea id="task-instruction" value={instruction} onChange={event => { setInstruction(event.target.value); setInputMode('text'); }} maxLength={4000} rows={3} required placeholder="Example: Save a note to call my family tomorrow morning." className="mt-2 w-full resize-y rounded-2xl border border-white/10 bg-slate-950 p-4 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-400" />
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-slate-500">{instruction.length}/4000 characters</span><div className="flex gap-2"><button type="button" onClick={startVoice} disabled={busy || listening} className="rounded-xl border border-white/15 px-3 py-2 text-sm text-slate-200 disabled:opacity-50">{listening ? 'Listening…' : 'Use voice'}</button><button type="submit" disabled={busy || !instruction.trim()} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Preparing…' : 'Create plan'}</button></div></div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-slate-500">{instruction.length}/4000 characters</span><div className="flex flex-wrap gap-2"><select aria-label="Voice input language" value={voiceLanguage} onChange={event => setVoiceLanguage(event.target.value as 'bn-BD' | 'en-US')} disabled={busy || listening} className="rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-sm text-slate-200"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><button type="button" onClick={startVoice} disabled={busy || listening} className="rounded-xl border border-white/15 px-3 py-2 text-sm text-slate-200 disabled:opacity-50">{listening ? 'Listening…' : 'Use voice'}</button><button type="submit" disabled={busy || !instruction.trim()} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Preparing…' : 'Create plan'}</button></div></div>
     </form>
     {message && <p role="status" className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300">{message}</p>}
     <div className="space-y-3"><div className="flex items-center justify-between"><h3 className="font-semibold text-white">Your plans</h3><span className="text-xs text-slate-500">{pending.length} awaiting review</span></div>
