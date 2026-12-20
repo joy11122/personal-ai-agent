@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
   if (!session) return apiResponse(req, { error: 'Authentication required.' }, 401);
   try {
     await connectToDatabase();
+    await TaskPlan.updateMany({ userId: session.user.id, status: 'pending', expiresAt: { $lte: new Date() } }, { $set: { status: 'expired' } });
     const rows = await TaskPlan.find({ userId: session.user.id }).sort({ createdAt: -1 }).limit(30).lean();
     if (rows.length === 0) return apiResponse(req, { tasks: [] });
     const executions = await ActionExecution.find({ userId: session.user.id, taskId: { $in: rows.map(row => row._id) } }).lean();
