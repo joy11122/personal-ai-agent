@@ -1,27 +1,13 @@
 # Architecture
-
 ## Product direction
-
-Personal AI Agent is a TypeScript-first, user-controlled assistant for Android. The user provides a text or voice instruction, reviews a proposed plan, and explicitly authorizes execution.
-
+A TypeScript-first, user-controlled assistant. Users review a proposed plan and explicitly authorize execution.
 ## Monorepo
-
 - `apps/mobile`: Next.js static-export frontend packaged with Capacitor.
-- `apps/api`: server-rendered Next.js backend deployed separately (for example, on Vercel).
+- `apps/api`: separately hosted Next.js backend.
 - `packages/shared`: shared Zod schemas and TypeScript contracts.
-
 ## Runtime boundaries
-
-The mobile application is exported to static assets in `apps/mobile/out`. It does not contain server secrets or backend-only code. It calls the separately hosted API using HTTPS.
-
-The API owns authentication, AI orchestration, database access, authorization and audit records. MongoDB credentials and AI provider keys must only exist in the API environment.
-
-Capacitor provides the Android shell. Existing plugins and documented Android APIs are preferred. A custom native bridge is added only when a required capability cannot be implemented safely with existing plugins.
-
-## User authorization
-
-AI planning is not authorization. Every task must be explicitly approved by the user before execution. High-impact actions require a separate confirmation that displays the exact target and payload.
-
-## Data separation
-
-All user-owned records must be scoped to the authenticated user. Device identifiers are registered and bound to an authenticated account; a client-supplied user ID is never trusted as authorization.
+The mobile export contains no server secrets. It calls the separately hosted API over HTTPS. MongoDB credentials and signing secrets exist only in the API environment. Capacitor plugins and documented Android APIs are preferred over custom native code.
+## Authentication and devices
+Accounts use normalized email addresses and bcrypt password hashes. The API issues 7-day signed session tokens in HttpOnly cookies. Production clients must use HTTPS and configure exact allowed origins. Sessions include a device identifier when supplied. Device records are scoped to the authenticated user; revoked devices are denied on subsequent requests.
+## Authorization and data separation
+AI planning is not authorization. Every task requires explicit user approval; high-impact actions require separate confirmation of exact target and payload. Never trust client-supplied user IDs for authorization.

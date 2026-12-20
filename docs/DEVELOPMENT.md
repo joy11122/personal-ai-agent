@@ -1,44 +1,22 @@
 # Development
-
 ## Requirements
-
-- Node.js 24
-- npm
-- Android Studio and Android SDK for Android builds
-- MongoDB local instance or MongoDB Atlas for API readiness checks
-
-## Install
-
+Node.js 24+, npm 10+, and MongoDB.
+## Install and configure
 ```bash
 npm install
 ```
-
-## Run locally
-
-Terminal 1: copy `apps/api/.env.example` to `apps/api/.env.local`, set `MONGODB_URI`, then run:
-
+Copy `apps/api/.env.example` to `apps/api/.env.local`, set MongoDB and a random AUTH_SECRET (at least 32 characters), and configure ALLOWED_ORIGINS for deployed clients. Copy the mobile example to `apps/mobile/.env.local` and set NEXT_PUBLIC_API_BASE_URL.
+## Run
 ```bash
 npm run dev:api
-```
-
-Terminal 2:
-
-```bash
 npm run dev:mobile
 ```
-
-The mobile web app is available at http://localhost:3000 and the API at http://localhost:3001.
-
+API: http://localhost:3001; web client: http://localhost:3000.
 ## Verify
-
 ```bash
 npm run verify
 ```
-
-## Capacitor Android
-
-After installing dependencies:
-
+## Android
 ```bash
 npm run build:mobile
 cd apps/mobile
@@ -46,11 +24,4 @@ npx cap add android
 npx cap sync android
 npx cap open android
 ```
-
-The generated Android project is intentionally not committed during the initial web foundation. Commit native project files after Android platform setup and review.
-
-For a physical Android device, set `NEXT_PUBLIC_API_BASE_URL` to a reachable HTTPS API URL before building. Do not use localhost as the API host on a physical device.
-
-## Environment files
-
-Copy the relevant example file to `.env.local` inside its app directory. Never commit real environment files or credentials.
+For a physical Android device, use a reachable HTTPS API URL, not localhost.

@@ -1,0 +1,2 @@
+import {NextRequest} from 'next/server'; import {apiResponse,optionsResponse} from '@/lib/auth/security'; import {getAuthenticatedSession} from '@/lib/auth/session';
+export const runtime='nodejs';export function OPTIONS(req:NextRequest){return optionsResponse(req);}export async function GET(req:NextRequest){const session=await getAuthenticatedSession();if(!session)return apiResponse(req,{user:null},401);return apiResponse(req,{user:session.user});}

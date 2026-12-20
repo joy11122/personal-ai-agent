@@ -1,0 +1,2 @@
+import {NextRequest} from 'next/server'; import {apiResponse,isTrustedOrigin,optionsResponse} from '@/lib/auth/security'; import {clearSessionCookie} from '@/lib/auth/session';
+export const runtime='nodejs';export function OPTIONS(req:NextRequest){return optionsResponse(req);}export async function POST(req:NextRequest){if(!isTrustedOrigin(req))return apiResponse(req,{error:'Untrusted request origin.'},403);const res=apiResponse(req,{success:true});clearSessionCookie(res);return res;}
