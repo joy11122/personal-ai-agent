@@ -10,7 +10,7 @@ export default function HomePage() {
             <div className="grid size-10 place-items-center rounded-2xl border border-white/10 bg-white/5 text-lg">✦</div>
             <div><p className="text-sm font-semibold tracking-wide text-white">PERSONAL AI</p><p className="text-xs text-slate-400">Your assistant, under your control</p></div>
           </div>
-          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Phase 4 · Safe execution</span>
+          <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">Phase 5 · Native foundation</span>
         </header>
         <section className="flex flex-1 flex-col justify-center py-10">
           <p className="mb-3 text-sm font-medium text-indigo-300">PRIVATE · PERMISSION-BASED · PERSONAL</p>
@@ -19,7 +19,7 @@ export default function HomePage() {
           <div className="mt-8"><AccountPanel /></div>
           <TaskWorkspace />
         </section>
-        <footer className="border-t border-white/10 pt-5 text-xs text-slate-500">Phase 4 · Per-step confirmation, private notes and safe web-search links. Native Android actions are not enabled yet.</footer>
+        <footer className="border-t border-white/10 pt-5 text-xs text-slate-500">Phase 5 · Bengali/English voice input and native Android integration foundation. Device actions remain disabled until native permissions and handlers are verified.</footer>
       </div>
     </main>
   );
