@@ -1,12 +1,15 @@
 # Security baseline
+
 - Never commit API keys, MongoDB credentials, signing keys or personal data.
 - Keep provider secrets exclusively on the server; use HTTPS between mobile and API.
 - Passwords are hashed with bcrypt (12 rounds); plaintext passwords are never persisted.
 - Sessions use HS256 signed tokens in HttpOnly cookies; AUTH_SECRET must be at least 32 characters.
-- Authentication mutations enforce trusted Origin checks and database-backed rate limits.
+- Authentication and task mutations enforce trusted Origin checks and database-backed rate limits.
 - Set ALLOWED_ORIGINS to exact production client origins.
-- Device records are scoped to the authenticated user; sessions include a device ID when supplied.
-- Revoking a device denies subsequent authenticated API requests from its session.
-- Never trust client-supplied user IDs for authorization.
-- AI-generated plans are not consent. Require explicit approval before device actions and extra confirmation for sending, deleting, purchasing or financial actions.
-- Scope all user-owned database operations to the authenticated user; provide revocation and account/data deletion controls.
+- Device and task records are scoped to the authenticated user; never trust client-supplied user IDs.
+- AI output is untrusted input: validate it against shared Zod schemas and an explicit action allowlist.
+- Plan approval is bound to a SHA-256 hash of the exact plan, can be used once and expires after 30 minutes.
+- Approval only records consent in Phase 3; it does not execute a device action.
+- Require explicit approval before future device actions and extra confirmation for sending, deleting, purchasing or financial actions.
+- Do not log prompts, provider responses, secrets or sensitive task payloads unnecessarily.
+- Provide revocation, task cancellation and account/data deletion controls.
