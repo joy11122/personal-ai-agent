@@ -9,7 +9,7 @@
 - Device and task records are scoped to the authenticated user; never trust client-supplied user IDs.
 - AI output is untrusted input: validate it against shared Zod schemas and an explicit action allowlist.
 - Plan approval is bound to a SHA-256 hash of the exact plan, can be used once and expires after 30 minutes.
-- Approval only records consent in Phase 3; it does not execute a device action.
+- Phase 4 execution requires an approved, unexpired plan, matching plan hash and a separate explicit confirmation for every step.\n- A unique user/task/step execution record prevents duplicate execution attempts.\n- Initial supported actions are limited to saving a private note and preparing a search URL; links open only after the user taps them. Native app launch, messaging and alarm actions remain blocked until reviewed platform integrations exist.\n- Notes and execution history are scoped to the authenticated user.
 - Require explicit approval before future device actions and extra confirmation for sending, deleting, purchasing or financial actions.
 - Do not log prompts, provider responses, secrets or sensitive task payloads unnecessarily.
 - Provide revocation, task cancellation and account/data deletion controls.
