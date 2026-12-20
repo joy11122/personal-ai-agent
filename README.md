@@ -36,4 +36,4 @@ npx cap open android
 ## Project status
 - Phase 1: monorepo foundation, API and CI.
 - Phase 2: accounts, sessions and device access management.
-- Phase 3: text/voice input, AI task planning, user-scoped plan storage and explicit approval records. No device action execution yet.
+- Phase 3: text/voice input, AI task planning, user-scoped plan storage and explicit approval records.\n- Phase 4 (in progress): separately confirmed private-note creation and web-search link preparation, with user-scoped execution history and duplicate-step protection. Native Android actions remain disabled pending native integration.
