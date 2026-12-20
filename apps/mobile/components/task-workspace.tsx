@@ -56,7 +56,8 @@ export function TaskWorkspace() {
     try {
       const result = await api(`/api/tasks/${task.id}/execute?step=${index}`, 'POST', { planHash: task.planHash, confirmed: true });
       if (result.execution) setExecutions(current => ({ ...current, [`${task.id}:${index}`]: result.execution! }));
-      await refresh();\n      await refreshNotes();
+      await refresh();
+      await refreshNotes();
       setMessage(result.execution?.result?.message ?? 'Step submitted.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Unable to execute this step.');
@@ -84,7 +85,7 @@ export function TaskWorkspace() {
       {tasks.length === 0 ? <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-500">Your task plans will appear here.</div> : tasks.map(task => <article key={task.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-semibold text-white">{task.title}</h4><p className="mt-1 text-sm text-slate-400">{task.summary}</p></div><span className={`rounded-full px-2.5 py-1 text-xs ${task.status === 'pending' ? 'bg-amber-400/10 text-amber-200' : task.status === 'approved' ? 'bg-emerald-400/10 text-emerald-200' : 'bg-white/10 text-slate-300'}`}>{task.status}</span></div>
         <ol className="mt-4 space-y-3">{task.steps.map((step, index) => {
-          const execution = executions[`${task.id}:${index}`];
+          const execution = executions[`${task.id}:${index}`] ?? task.executions?.find(item => item.stepIndex === index);
           const supported = step.action === 'create_note' || step.action === 'search_web';
           return <li key={index} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex items-start gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-indigo-400/15 text-xs text-indigo-200">{index + 1}</span><div className="min-w-0 flex-1"><p className="text-sm font-medium text-white">{step.title}</p><p className="mt-1 text-sm text-slate-400">{step.description}</p>{step.target && <p className="mt-1 break-all text-xs text-slate-500">Target: {step.target}</p>}
             {step.requiresConfirmation && <p className="mt-2 text-xs text-amber-200">Requires your separate confirmation</p>}
