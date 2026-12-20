@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 type Step = { title: string; description: string; action: string; target?: string; requiresConfirmation: boolean };
-type Task = { id: string; instruction: string; inputMode: 'text' | 'voice'; title: string; summary: string; steps: Step[]; clarificationNeeded?: string; status: 'pending' | 'approved' | 'cancelled' | 'expired'; planHash: string; expiresAt: string; createdAt: string };
+type Task = { executions?: Array<{ stepIndex: number; status: 'completed' | 'blocked' | 'failed' | 'running'; result?: { kind: 'note' | 'web_search' | 'unsupported'; noteId?: string; url?: string; message: string } }>; id: string; instruction: string; inputMode: 'text' | 'voice'; title: string; summary: string; steps: Step[]; clarificationNeeded?: string; status: 'pending' | 'approved' | 'cancelled' | 'expired'; planHash: string; expiresAt: string; createdAt: string };
 type Execution = { status: 'completed' | 'blocked' | 'failed' | 'running'; result?: { kind: 'note' | 'web_search' | 'unsupported'; noteId?: string; url?: string; message: string } };
 type Note = { id: string; title: string; content: string; createdAt: string };
 type ApiResult = { task?: Task; tasks?: Task[]; execution?: Execution; notes?: Note[]; error?: string };
@@ -56,7 +56,7 @@ export function TaskWorkspace() {
     try {
       const result = await api(`/api/tasks/${task.id}/execute?step=${index}`, 'POST', { planHash: task.planHash, confirmed: true });
       if (result.execution) setExecutions(current => ({ ...current, [`${task.id}:${index}`]: result.execution! }));
-      await refreshNotes();
+      await refresh();\n      await refreshNotes();
       setMessage(result.execution?.result?.message ?? 'Step submitted.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Unable to execute this step.');
