@@ -28,8 +28,8 @@ import java.util.regex.Pattern;
     }
 )
 public class DeviceActionsPlugin extends Plugin {
-    private static final Pattern PHONE = Pattern.compile("^\\\\+?[0-9 ()-]{5,20}$");
-    private static final Pattern PACKAGE = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]*(\\\\.[a-zA-Z][a-zA-Z0-9_]*)+$");
+    private static final Pattern PHONE = Pattern.compile("^\\+?[0-9 ()-]{5,20}$");
+    private static final Pattern PACKAGE = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$");
 
     @PluginMethod
     public void requestNotificationPermission(PluginCall call) {
