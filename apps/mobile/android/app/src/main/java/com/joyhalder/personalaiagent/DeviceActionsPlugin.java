@@ -6,7 +6,8 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.speech.RecognizerIntent;
 import android.content.ActivityNotFoundException;
-import com.getcapacitor.ActivityResult;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
 import java.util.ArrayList;
 import android.net.Uri;
 import android.os.Build;
@@ -27,8 +28,8 @@ import java.util.regex.Pattern;
     }
 )
 public class DeviceActionsPlugin extends Plugin {
-    private static final Pattern PHONE = Pattern.compile("^\\+?[0-9 ()-]{5,20}$");
-    private static final Pattern PACKAGE = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$");
+    private static final Pattern PHONE = Pattern.compile("^\\\\+?[0-9 ()-]{5,20}$");
+    private static final Pattern PACKAGE = Pattern.compile("^[a-zA-Z][a-zA-Z0-9_]*(\\\\.[a-zA-Z][a-zA-Z0-9_]*)+$");
 
     @PluginMethod
     public void requestNotificationPermission(PluginCall call) {
@@ -47,7 +48,6 @@ public class DeviceActionsPlugin extends Plugin {
         result.put("granted", getPermissionState("notifications") == PermissionState.GRANTED);
         call.resolve(result);
     }
-
 
     @PluginMethod
     public void recognizeSpeech(PluginCall call) {
