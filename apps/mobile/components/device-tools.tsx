@@ -1,9 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { launchInstalledApp, openSmsComposer, requestNotificationPermission, scheduleDeviceAlarm } from '../lib/native/device-actions';
 
+const subscribe = () => () => undefined;
+const isAndroidNative = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+
 export function DeviceTools() {
+  const available = useSyncExternalStore(subscribe, isAndroidNative, () => false);
   const [title, setTitle] = useState('Reminder');
   const [body, setBody] = useState('');
   const [at, setAt] = useState('');
@@ -28,6 +33,8 @@ export function DeviceTools() {
     if (!permission.granted) throw new Error('Notification permission was not granted.');
     await scheduleDeviceAlarm({ title, body, at: timestamp });
   }
+
+  if (!available) return null;
 
   return (
     <section className="mt-5 space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4">
