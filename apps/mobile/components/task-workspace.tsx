@@ -1,5 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { recognizeNativeSpeech } from '../lib/native/device-actions';
 
 type Step = { title: string; description: string; action: string; target?: string; requiresConfirmation: boolean };
 type Task = { executions?: Array<{ stepIndex: number; status: 'completed' | 'blocked' | 'failed' | 'running'; result?: { kind: 'note' | 'web_search' | 'unsupported'; noteId?: string; url?: string; message: string } }>; id: string; instruction: string; inputMode: 'text' | 'voice'; title: string; summary: string; steps: Step[]; clarificationNeeded?: string; status: 'pending' | 'approved' | 'cancelled' | 'expired'; planHash: string; expiresAt: string; createdAt: string };
@@ -64,11 +66,26 @@ export function TaskWorkspace() {
       setMessage(error instanceof Error ? error.message : 'Unable to execute this step.');
     } finally { setBusy(false); }
   }
-  function startVoice() {
+  async function startVoice() {
+    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+      setListening(true); setMessage('Opening Android voice input…');
+      try {
+        const result = await recognizeNativeSpeech(voiceLanguage);
+        const transcript = result.transcript.trim();
+        if (transcript) {
+          setInstruction(current => current ? current + ' ' + transcript : transcript);
+          setInputMode('voice');
+          setMessage('Voice captured. Review the transcript before creating your plan.');
+        }
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : 'Android voice input failed. You can type instead.');
+      } finally { setListening(false); }
+      return;
+    }
     const Speech = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
     if (!Speech) { setMessage('Voice input is not supported in this browser. You can type your instruction instead.'); return; }
     const recognition = new Speech(); recognition.lang = voiceLanguage; recognition.interimResults = false;
-    recognition.onresult = event => { const transcript = Array.from(event.results).map(result => result[0]?.transcript ?? '').join(' ').trim(); if (transcript) { setInstruction(current => current ? current + ' ' + transcript : transcript); setInputMode('voice'); } };
+    recognition.onresult = event => { const transcript = Array.from(event.results).map(result => result[0]?.transcript ?? '').join(' ').trim(); if (transcript) { setInstruction(current => current ? current + ' ' + transcript : transcript); setInputMode('voice'); setMessage('Voice captured. Review the transcript before creating your plan.'); } };
     recognition.onerror = () => { setMessage('Could not capture voice. Check microphone permission and try again.'); setListening(false); };
     recognition.onend = () => setListening(false);
     setListening(true); recognition.start();
@@ -102,6 +119,6 @@ export function TaskWorkspace() {
     <div className="space-y-3"><div><h3 className="font-semibold text-white">Private notes</h3><p className="text-xs text-slate-500">Notes created by confirmed plan steps are visible only to your account.</p></div>
       {notes.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">No saved notes yet.</p> : notes.map(note => <article key={note.id} className="rounded-xl border border-white/10 bg-slate-900/60 p-3"><p className="text-sm font-medium text-white">{note.title}</p><p className="mt-1 text-sm text-slate-400">{note.content}</p><p className="mt-2 text-xs text-slate-600">{new Date(note.createdAt).toLocaleString()}</p></article>)}
     </div>
-    <p className="text-xs leading-5 text-slate-500">Execution is limited to private note creation and preparing a web-search link. Search links open only when you tap them. Messages, alarms and app launches are disabled until a secure native integration is added. Duplicate step execution is blocked.</p>
+    <p className="text-xs leading-5 text-slate-500">Execution is limited to private note creation and preparing a web-search link. Search links open only when you tap them. Native Android reminders, SMS composer and app launching require a separate confirmation; SMS is never sent automatically. Duplicate step execution is blocked.</p>
   </section>;
 }
