@@ -2,17 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { buildNativeRuntime } from './capabilities';
 
 describe('native capability detection', () => {
-  it('recognizes an Android runtime without enabling unimplemented actions', () => {
+  it('recognizes the implemented Android device actions', () => {
     const runtime = buildNativeRuntime('android', true);
 
     expect(runtime.platform).toBe('android');
     expect(runtime.isNative).toBe(true);
     expect(runtime.capabilities).toHaveLength(3);
-    expect(runtime.capabilities.every(capability => capability.available === false)).toBe(true);
-    expect(runtime.capabilities.every(capability => capability.reason.includes('permission'))).toBe(true);
+    expect(runtime.capabilities.every(capability => capability.available === true)).toBe(true);
   });
 
-  it('treats browser execution as web and keeps native actions disabled', () => {
+  it('treats browser execution as web and keeps native actions unavailable', () => {
     const runtime = buildNativeRuntime('web', false);
 
     expect(runtime.platform).toBe('web');
