@@ -6,7 +6,7 @@ export type NativeCapabilityId = 'local_notifications' | 'sms_composer' | 'app_l
 export type NativeCapability = {
   id: NativeCapabilityId;
   label: string;
-  available: false;
+  available: boolean;
   reason: string;
 };
 
@@ -37,10 +37,10 @@ export function buildNativeRuntime(platform: string, isNative: boolean): NativeR
     capabilities: CAPABILITIES.map(({ id, label }) => ({
       id,
       label,
-      available: false,
+      available: normalizedPlatform === 'android' && isNative,
       reason: normalizedPlatform === 'android' && isNative
-        ? 'Android detected. Native handler, permission flow and device validation are still pending.'
-        : 'This feature is not available in the current runtime.',
+        ? 'Native handler is available. Confirm each action; test reminder delivery on your device.'
+        : 'This feature is available only in the Android app.',
     })),
   };
 }
