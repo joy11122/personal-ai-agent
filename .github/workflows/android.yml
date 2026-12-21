@@ -1,0 +1,61 @@
+name: Android native build
+
+on:
+  push:
+    branches: ['feat/**']
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Generate and build Android app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build static mobile app
+        run: npm run build:mobile
+      - name: Generate Capacitor Android project
+        run: |
+          if [ ! -d apps/mobile/android ]; then
+            npm run cap:add:android --workspace @paa/mobile
+          fi
+      - name: Sync web assets and Capacitor plugins
+        run: npm run cap:sync --workspace @paa/mobile
+      - name: Build Android debug APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug
+      - name: Commit generated Android project
+        if: github.event_name == 'push'
+        run: |
+          if [ -n "$(git status --porcelain -- apps/mobile/android)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps/mobile/android
+            git commit -m "build(android): generate Capacitor Android project"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
