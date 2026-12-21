@@ -6,7 +6,6 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
-import android.os.SystemClock;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -49,7 +48,8 @@ public class DeviceActionsPlugin extends Plugin {
     public void scheduleAlarm(PluginCall call) {
         String title = call.getString("title");
         String body = call.getString("body");
-        long at = call.getLong("at", 0L);
+        Long alarmAt = call.getLong("at");
+        long at = alarmAt == null ? 0L : alarmAt;
         if (title == null || title.trim().isEmpty() || title.length() > 100 ||
             body == null || body.length() > 300 || at <= System.currentTimeMillis()) {
             call.reject("Provide a title, a short message and a future time."); return;
