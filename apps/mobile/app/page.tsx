@@ -1,6 +1,7 @@
 import { AccountPanel } from '../components/account-panel';
 import { NativeCapabilityPanel } from '../components/native-capability-panel';
 import { TaskWorkspace } from '../components/task-workspace';
+import { DeviceTools } from '../components/device-tools';
 
 export default function HomePage() {
   return (
@@ -19,6 +20,7 @@ export default function HomePage() {
           <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">Give an instruction by text or voice. Review the AI-generated plan, approve it, then confirm each supported step separately. Native Android actions remain disabled until their secure integration is ready.</p>
           <div className="mt-8"><AccountPanel /></div>
           <NativeCapabilityPanel />
+          <DeviceTools />
           <TaskWorkspace />
         </section>
         <footer className="border-t border-white/10 pt-5 text-xs text-slate-500">Phase 5 · Bengali/English voice input, runtime capability detection and native Android integration foundation. Device actions remain disabled until native permissions and handlers are verified.</footer>
