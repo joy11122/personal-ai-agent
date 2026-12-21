@@ -4,6 +4,10 @@ import android.Manifest;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.speech.RecognizerIntent;
+import android.content.ActivityNotFoundException;
+import com.getcapacitor.ActivityResult;
+import java.util.ArrayList;
 import android.net.Uri;
 import android.os.Build;
 import com.getcapacitor.JSObject;
@@ -42,6 +46,41 @@ public class DeviceActionsPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("granted", getPermissionState("notifications") == PermissionState.GRANTED);
         call.resolve(result);
+    }
+
+
+    @PluginMethod
+    public void recognizeSpeech(PluginCall call) {
+        String language = call.getString("language", "bn-BD");
+        if (!"bn-BD".equals(language) && !"en-US".equals(language)) {
+            call.reject("Unsupported voice language."); return;
+        }
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "bn-BD".equals(language) ? "এখন বলুন" : "Speak now");
+        try {
+            startActivityForResult(call, intent, "speechRecognitionResult");
+        } catch (ActivityNotFoundException error) {
+            call.reject("No speech recognition service is installed on this device.", error);
+        }
+    }
+
+    @ActivityCallback
+    private void speechRecognitionResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != android.app.Activity.RESULT_OK || result.getData() == null) {
+            call.reject("Voice input was cancelled or no speech was recognized."); return;
+        }
+        ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (matches == null || matches.isEmpty() || matches.get(0).trim().isEmpty()) {
+            call.reject("No speech was recognized."); return;
+        }
+        JSObject response = new JSObject();
+        response.put("transcript", matches.get(0).trim());
+        call.resolve(response);
     }
 
     @PluginMethod
