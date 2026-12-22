@@ -8,6 +8,11 @@ const DEFAULT_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000', 'capa
 export function isTrustedOrigin(req: NextRequest) {
   const origin = req.headers.get('origin');
   if (!origin) return false;
+  try {
+    if (new URL(origin).origin === req.nextUrl.origin) return true;
+  } catch {
+    return false;
+  }
   const extra = getServerEnv().ALLOWED_ORIGINS.split(',').map(value => value.trim()).filter(Boolean);
   return [...DEFAULT_ORIGINS, ...extra].includes(origin);
 }

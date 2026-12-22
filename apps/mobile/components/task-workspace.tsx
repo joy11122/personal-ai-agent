@@ -8,7 +8,7 @@ type Task = { executions?: Array<{ stepIndex: number; status: 'completed' | 'blo
 type Execution = { status: 'completed' | 'blocked' | 'failed' | 'running'; result?: { kind: 'note' | 'web_search' | 'unsupported'; noteId?: string; url?: string; message: string } };
 type Note = { id: string; title: string; content: string; createdAt: string };
 type ApiResult = { task?: Task; tasks?: Task[]; execution?: Execution; notes?: Note[]; error?: string };
-const API = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+const API = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
 function deviceId() { const key = 'paa_device_id'; let id = window.localStorage.getItem(key); if (!id) { id = window.crypto.randomUUID(); window.localStorage.setItem(key, id); } return id; }
 async function api(path: string, method = 'GET', body?: unknown): Promise<ApiResult> {
   const android = navigator.userAgent.includes('Android');

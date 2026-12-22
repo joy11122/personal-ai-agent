@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
 type User={id:string;name:string;email:string};type Device={deviceId:string;name:string;platform:'android'|'web';lastSeenAt:string;current:boolean};type Result={user?:User;devices?:Device[];error?:string};
-const API=(process.env.NEXT_PUBLIC_API_BASE_URL??'http://localhost:3001').replace(/\/$/,'');
+const API=(process.env.NEXT_PUBLIC_API_BASE_URL??'').replace(/\/$/,'');
 function deviceId(){const key='paa_device_id';let id=window.localStorage.getItem(key);if(!id){id=window.crypto.randomUUID();window.localStorage.setItem(key,id);}return id;}
 async function request(path:string,method='GET',body?:unknown):Promise<Result>{const android=navigator.userAgent.includes('Android');const res=await fetch(API+path,{method,credentials:'include',headers:{'Content-Type':'application/json','X-Device-Id':deviceId(),'X-Device-Name':android?'Android device':'Web browser','X-Device-Platform':android?'android':'web'},...(body===undefined?{}:{body:JSON.stringify(body)})});const data=await res.json() as Result;if(!res.ok)throw new Error(data.error??'Request failed.');return data;}
 export function AccountPanel(){const [user,setUser]=useState<User|null>(null),[devices,setDevices]=useState<Device[]>([]),[mode,setMode]=useState<'login'|'register'>('login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
