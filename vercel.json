@@ -13,8 +13,7 @@
       "framework": "nextjs",
       "installCommand": "npm --prefix ../.. install --no-audit --no-fund",
       "buildCommand": "npm --prefix ../.. run build:mobile",
-      "devCommand": "npm --prefix ../.. run dev:mobile",
-      "outputDirectory": "out"
+      "devCommand": "npm --prefix ../.. run dev:mobile"
     }
   },
   "rewrites": [
